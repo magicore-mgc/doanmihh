@@ -1,0 +1,252 @@
+/* VI: Khung phủ toàn màn hình chứa canvas CRT. | EN: Full-screen frame holding the CRT canvas. */
+.crt-host {
+  /* VI: Ghim vào bốn cạnh của khung nhìn. | EN: Pin to all four edges of the viewport. */
+  position: fixed;
+  /* VI: Phủ kín màn hình. | EN: Cover the whole screen. */
+  inset: 0;
+  /* VI: Nằm dưới nội dung nhưng trên nền trang. | EN: Sit below content but above the page background. */
+  z-index: 0;
+  /* VI: Nền dự phòng khi canvas chưa kịp vẽ. | EN: Fallback colour while the canvas has not drawn yet. */
+  background: #050a24;
+  /* VI: Giảm độ trễ chạm trên thiết bị cảm ứng. | EN: Reduce tap delay on touch devices. */
+  touch-action: manipulation;
+  /* VI: Không cho bôi đen khi kéo trên màn hình. | EN: Prevent text selection while dragging on the screen. */
+  user-select: none;
+  /* VI: Hỗ trợ Safari cũ. | EN: Support older Safari. */
+  -webkit-user-select: none;
+}
+
+/* VI: Canvas kéo giãn theo khung, bộ dựng tự chỉnh độ phân giải. | EN: Canvas stretches to the frame while the renderer manages resolution. */
+.crt-canvas {
+  /* VI: Bỏ khoảng trống mặc định của canvas. | EN: Remove the canvas default inline gap. */
+  display: block;
+  /* VI: Rộng hết khung. | EN: Fill the frame width. */
+  width: 100%;
+  /* VI: Cao hết khung. | EN: Fill the frame height. */
+  height: 100%;
+}
+
+/* VI: Trang terminal chiếm trọn chiều cao khả dụng. | EN: Terminal page fills the available height. */
+.terminal-page {
+  /* VI: Đặt làm khung tham chiếu cho các lớp con. | EN: Establish a positioning context for child layers. */
+  position: relative;
+  /* VI: Xếp nội dung theo cột. | EN: Stack content in a column. */
+  display: flex;
+  /* VI: Chiều xếp dọc. | EN: Vertical direction. */
+  flex-direction: column;
+  /* VI: Cao bằng khung nhìn động để né thanh địa chỉ trên mobile. | EN: Match the dynamic viewport so mobile address bars do not clip it. */
+  height: 100dvh;
+  /* VI: Dự phòng cho trình duyệt chưa hỗ trợ đơn vị động. | EN: Fallback for browsers without dynamic viewport units. */
+  min-height: 100svh;
+  /* VI: Không cho cuộn ngoài, phần log tự cuộn. | EN: Prevent outer scrolling; the log scrolls itself. */
+  overflow: hidden;
+  /* VI: Nền tối trùng màu phòng của shader. | EN: Dark background matching the shader's room colour. */
+  background: #050a24;
+}
+
+/* VI: Bản terminal dạng DOM dùng khi không chạy canvas. | EN: DOM terminal used when the canvas is not running. */
+.terminal-log {
+  /* VI: Chiếm hết phần còn lại và cuộn được. | EN: Fill the remaining space and scroll. */
+  flex: 1;
+  /* VI: Chỉ cuộn dọc khi cần. | EN: Scroll vertically only when needed. */
+  overflow-y: auto;
+  /* VI: Đệm đều bốn phía, co theo màn hình. | EN: Even padding that shrinks with the screen. */
+  padding: clamp(16px, 4vw, 40px);
+  /* VI: Font mono của terminal. | EN: The terminal's mono font. */
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* VI: Cỡ chữ đọc được trên mọi màn hình. | EN: A readable size on every screen. */
+  font-size: clamp(12px, 1.5vw, 16px);
+  /* VI: Giãn dòng thoáng như terminal thật. | EN: Airy line spacing like a real terminal. */
+  line-height: 1.6;
+  /* VI: Màu chữ mặc định. | EN: Default text colour. */
+  color: #e2e7ff;
+  /* VI: Nền xanh broadcast thay cho shader. | EN: Broadcast blue background replacing the shader. */
+  background: radial-gradient(circle at 50% 35%, #1d27a8 0%, #131a72 55%, #0a0f45 100%);
+}
+
+/* VI: Lớp vạch quét mô phỏng màn hình CRT cho bản DOM. | EN: Scanline overlay imitating the CRT for the DOM view. */
+.terminal-log::before {
+  /* VI: Bắt buộc để lớp giả hiển thị. | EN: Required for the pseudo-element to render. */
+  content: "";
+  /* VI: Ghim lớp phủ vào khung nhìn. | EN: Pin the overlay to the viewport. */
+  position: fixed;
+  /* VI: Phủ kín màn hình. | EN: Cover the whole screen. */
+  inset: 0;
+  /* VI: Không chặn chuột. | EN: Do not block the pointer. */
+  pointer-events: none;
+  /* VI: Vạch tối lặp lại mỗi ba điểm ảnh. | EN: Dark lines repeating every three pixels. */
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+  /* VI: Giữ lớp phủ nhẹ để chữ vẫn rõ. | EN: Keep the overlay light so text stays clear. */
+  opacity: 0.35;
+}
+
+/* VI: Một dòng của bản DOM, giữ nguyên khoảng trắng. | EN: One row of the DOM view, preserving whitespace. */
+.terminal-line {
+  /* VI: Bỏ lề mặc định của đoạn văn. | EN: Remove the default paragraph margin. */
+  margin: 0;
+  /* VI: Giữ khoảng trắng và ngắt dòng như pre. | EN: Preserve spaces and line breaks like pre. */
+  white-space: pre-wrap;
+  /* VI: Ngắt từ dài để không tràn ngang. | EN: Break long words so they never overflow. */
+  overflow-wrap: anywhere;
+}
+
+/* VI: Màu chữ thường. | EN: Regular text colour. */
+.terminal-tone-text {
+  /* VI: Trắng ngà dễ đọc trên nền xanh. | EN: Off-white that reads well on blue. */
+  color: #e2e7ff;
+}
+
+/* VI: Màu chữ mờ. | EN: Dim text colour. */
+.terminal-tone-dim {
+  /* VI: Xanh nhạt giảm độ tương phản. | EN: Muted blue with lower contrast. */
+  color: #a6b2ef;
+}
+
+/* VI: Màu chữ sáng. | EN: Bright text colour. */
+.terminal-tone-bright {
+  /* VI: Trắng tinh cho tiêu đề. | EN: Pure white for headings. */
+  color: #ffffff;
+}
+
+/* VI: Màu chữ liên kết. | EN: Link text colour. */
+.terminal-tone-link {
+  /* VI: Xanh cyan nổi bật. | EN: Bright cyan. */
+  color: #9fe8ff;
+}
+
+/* VI: Màu chữ báo lỗi. | EN: Error text colour. */
+.terminal-tone-error {
+  /* VI: Hồng nhạt dễ nhận ra. | EN: Soft pink that stands out. */
+  color: #ffc9d2;
+}
+
+/* VI: Màu chữ nhắc lệnh. | EN: Prompt text colour. */
+.terminal-tone-prompt {
+  /* VI: Xanh tím nhạt. | EN: Soft periwinkle. */
+  color: #bcc8ff;
+}
+
+/* VI: Nút liên kết trông như chữ có gạch chân. | EN: Link button styled as underlined text. */
+.terminal-link {
+  /* VI: Bỏ nền mặc định của nút. | EN: Remove the button's default background. */
+  background: none;
+  /* VI: Bỏ viền mặc định. | EN: Remove the default border. */
+  border: 0;
+  /* VI: Bỏ đệm mặc định. | EN: Remove the default padding. */
+  padding: 0;
+  /* VI: Kế thừa font của dòng. | EN: Inherit the row's font. */
+  font: inherit;
+  /* VI: Kế thừa màu theo tông. | EN: Inherit the tone colour. */
+  color: inherit;
+  /* VI: Gạch chân để báo hiệu bấm được. | EN: Underline to signal it is clickable. */
+  text-decoration: underline;
+  /* VI: Nâng gạch chân cho dễ đọc. | EN: Lift the underline for legibility. */
+  text-underline-offset: 2px;
+  /* VI: Con trỏ bàn tay. | EN: Hand cursor. */
+  cursor: pointer;
+}
+
+/* VI: Đảo màu khi trỏ vào liên kết. | EN: Invert colours on link hover. */
+.terminal-link:hover {
+  /* VI: Dùng màu liên kết làm nền. | EN: Use the link colour as the background. */
+  background: #9fe8ff;
+  /* VI: Chữ tối để tương phản. | EN: Dark text for contrast. */
+  color: #06102e;
+}
+
+/* VI: Viền rõ khi liên kết được focus bằng bàn phím. | EN: Clear ring when a link is keyboard-focused. */
+.terminal-link:focus-visible {
+  /* VI: Viền hai điểm ảnh. | EN: Two-pixel outline. */
+  outline: 2px solid #9fe8ff;
+  /* VI: Tách viền khỏi chữ. | EN: Separate the outline from the text. */
+  outline-offset: 2px;
+}
+
+/* VI: Form nhập lệnh ở chế độ canvas, ẩn nhưng vẫn focus được. | EN: Command form in canvas mode, hidden but still focusable. */
+.terminal-form--hidden {
+  /* VI: Ghim vào góc để không chiếm chỗ. | EN: Pin to the corner so it takes no space. */
+  position: fixed;
+  /* VI: Đặt tại góc trên trái. | EN: Place at the top-left corner. */
+  top: 0;
+  /* VI: Sát mép trái. | EN: Flush with the left edge. */
+  left: 0;
+  /* VI: Kích thước tối thiểu để vẫn focus được trên iOS. | EN: Minimal size so iOS still allows focus. */
+  width: 1px;
+  /* VI: Cao tối thiểu. | EN: Minimal height. */
+  height: 1px;
+  /* VI: Cắt phần tràn. | EN: Clip any overflow. */
+  overflow: hidden;
+  /* VI: Ẩn hoàn toàn khỏi mắt thường. | EN: Fully invisible to the eye. */
+  opacity: 0;
+  /* VI: Không nhận chuột, canvas sẽ lo việc focus. | EN: Ignore the pointer; the canvas handles focusing. */
+  pointer-events: none;
+}
+
+/* VI: Form nhập lệnh ở chế độ DOM. | EN: Command form in the DOM mode. */
+.terminal-form--visible {
+  /* VI: Xếp prompt và ô nhập trên một hàng. | EN: Lay the prompt and input on one row. */
+  display: flex;
+  /* VI: Canh giữa theo chiều dọc. | EN: Centre vertically. */
+  align-items: center;
+  /* VI: Khoảng cách giữa prompt và ô nhập. | EN: Gap between the prompt and the input. */
+  gap: 0.6ch;
+  /* VI: Đệm dưới và hai bên. | EN: Padding at the bottom and sides. */
+  padding: 12px clamp(16px, 4vw, 40px) 20px;
+  /* VI: Đường kẻ tách khỏi phần log. | EN: A rule separating it from the log. */
+  border-top: 1px solid rgba(159, 232, 255, 0.18);
+  /* VI: Nền tối mờ để chữ nổi. | EN: Translucent dark background for legibility. */
+  background: rgba(5, 10, 36, 0.65);
+  /* VI: Font mono của terminal. | EN: The terminal's mono font. */
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* VI: Cỡ chữ khớp phần log. | EN: Font size matching the log. */
+  font-size: clamp(12px, 1.5vw, 16px);
+  /* VI: Viền sáng khi có focus bên trong. | EN: Highlight the border when focus is inside. */
+  transition: box-shadow 120ms ease;
+}
+
+/* VI: Hiện viền khi form đang được focus. | EN: Show a ring while the form holds focus. */
+.terminal-form--visible:focus-within {
+  /* VI: Viền trong mảnh, không đổi bố cục. | EN: A thin inner ring that does not shift the layout. */
+  box-shadow: inset 0 0 0 1px rgba(159, 232, 255, 0.55);
+}
+
+/* VI: Chuỗi nhắc lệnh trong bản DOM. | EN: Prompt string in the DOM view. */
+.terminal-prompt {
+  /* VI: Màu xanh tím nhạt. | EN: Soft periwinkle. */
+  color: #bcc8ff;
+  /* VI: Không co lại khi thiếu chỗ. | EN: Do not shrink when space is tight. */
+  flex-shrink: 0;
+  /* VI: Giữ khoảng trắng cuối chuỗi. | EN: Preserve the trailing space. */
+  white-space: pre;
+}
+
+/* VI: Ô nhập lệnh. | EN: The command input. */
+.terminal-input {
+  /* VI: Chiếm hết phần còn lại. | EN: Fill the remaining width. */
+  flex: 1;
+  /* VI: Cho phép co nhỏ trong flex. | EN: Allow shrinking inside the flex row. */
+  min-width: 0;
+  /* VI: Nền trong suốt. | EN: Transparent background. */
+  background: transparent;
+  /* VI: Bỏ viền. | EN: Remove the border. */
+  border: 0;
+  /* VI: Bỏ viền focus mặc định, form đã có chỉ báo. | EN: Remove the default focus ring; the form shows one. */
+  outline: none;
+  /* VI: Chữ trắng sáng. | EN: Bright white text. */
+  color: #ffffff;
+  /* VI: Kế thừa font và cỡ chữ. | EN: Inherit the font and size. */
+  font: inherit;
+  /* VI: Con trỏ màu cyan. | EN: Cyan caret. */
+  caret-color: #9fe8ff;
+  /* VI: Không có đệm riêng. | EN: No inner padding. */
+  padding: 0;
+}
+
+/* VI: Tôn trọng thiết lập giảm chuyển động. | EN: Respect the reduced-motion setting. */
+@media (prefers-reduced-motion: reduce) {
+  /* VI: Tắt hiệu ứng chuyển tiếp. | EN: Turn off the transition. */
+  .terminal-form--visible {
+    /* VI: Không chuyển tiếp. | EN: No transition. */
+    transition: none;
+  }
+}

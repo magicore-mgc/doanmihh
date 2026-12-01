@@ -1,0 +1,13 @@
+# VI: Khai báo các package thuộc workspace | EN: Declare workspace packages
+packages:
+  # VI: Ứng dụng web và API | EN: Web and API applications
+  - "apps/*"
+  # VI: Thư viện dùng chung | EN: Shared libraries
+  - "packages/*"
+
+# VI: Cho phép hoặc chặn build script của dependency | EN: Allow or block dependency build scripts
+allowBuilds:
+  # VI: Không build sharp vì chưa tối ưu ảnh | EN: Do not build sharp yet because images are not optimized
+  sharp: false
+  # VI: Không build unrs-resolver | EN: Do not build unrs-resolver
+  unrs-resolver: false

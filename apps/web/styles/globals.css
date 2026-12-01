@@ -1,0 +1,43 @@
+/* VI: Nhập toàn bộ Tailwind CSS v4. | EN: Import all of Tailwind CSS v4. */
+@import "tailwindcss";
+
+/* VI: Đổi dark mode sang điều khiển bằng class thay vì theo hệ điều hành. | EN: Switch dark mode to class-driven instead of OS-driven. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* VI: Khai báo biến màu cho theme sáng. | EN: Declare color variables for the light theme. */
+:root {
+  /* VI: Màu nền mặc định. | EN: Default background color. */
+  --background: #ffffff;
+  /* VI: Màu chữ mặc định. | EN: Default text color. */
+  --foreground: #171717;
+}
+
+/* VI: Ghi đè biến màu khi thẻ html mang class dark. | EN: Override color variables when the html tag carries the dark class. */
+.dark {
+  /* VI: Màu nền tối. | EN: Dark background color. */
+  --background: #0a0a0a;
+  /* VI: Màu chữ sáng. | EN: Light text color. */
+  --foreground: #ededed;
+}
+
+/* VI: Ánh xạ biến CSS sang token của Tailwind. | EN: Map CSS variables to Tailwind tokens. */
+@theme inline {
+  /* VI: Token màu nền dùng cho class bg-background. | EN: Background color token used by the bg-background class. */
+  --color-background: var(--background);
+  /* VI: Token màu chữ dùng cho class text-foreground. | EN: Text color token used by the text-foreground class. */
+  --color-foreground: var(--foreground);
+  /* VI: Token font sans lấy từ biến của next/font. | EN: Sans font token taken from the next/font variable. */
+  --font-sans: var(--font-geist-sans);
+  /* VI: Token font mono lấy từ biến của next/font. | EN: Mono font token taken from the next/font variable. */
+  --font-mono: var(--font-geist-mono);
+}
+
+/* VI: Thiết lập màu nền, màu chữ và font mặc định cho body. | EN: Set the default background, text color, and font for the body. */
+body {
+  /* VI: Dùng màu nền theo theme hiện tại. | EN: Use the background color of the current theme. */
+  background: var(--background);
+  /* VI: Dùng màu chữ theo theme hiện tại. | EN: Use the text color of the current theme. */
+  color: var(--foreground);
+  /* VI: Font dự phòng khi biến font chưa sẵn sàng. | EN: Fallback font while the font variable is not ready. */
+  font-family: Arial, Helvetica, sans-serif;
+}

@@ -1,0 +1,12 @@
+{
+  "name": "portfolio-website",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "pnpm --filter @portfolio/web dev",
+    "build": "pnpm --filter @portfolio/web build",
+    "start": "pnpm --filter @portfolio/web start",
+    "lint": "pnpm --filter @portfolio/web lint"
+  }
+}
